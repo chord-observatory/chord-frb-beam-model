@@ -1,0 +1,5 @@
+default:
+  backend:
+    name: beam-model # frb.chimenet.ca/maestro/beam-model or http://localhost:4357/beam-model
+  components:
+  resources:
