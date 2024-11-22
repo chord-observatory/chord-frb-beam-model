@@ -76,7 +76,7 @@ class AiryDiskPrimaryBeamModel(PrimaryBeamModel):
         y = positions[..., 1]
         
         airy_first_null = jn_zeros(1, 1)[0] / np.pi
-        dish_diameter = 6.0 # put in config
+        dish_diameter = self.config["diameter"]
         
         # want radius in degrees since x,y in degrees
         beam_radius = np.rad2deg(airy_first_null * _SPEED_OF_LIGHT / dish_diameter /(freqs*1e6))
