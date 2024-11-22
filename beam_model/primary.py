@@ -4,6 +4,7 @@ Provides a description of the CHORD primary beam.
 """
 import numpy as np
 import scipy.constants as phys_const
+from scipy.special import j1, jn_zeros
 
 from . import BeamModel
 
@@ -39,12 +40,12 @@ class AiryDiskPrimaryBeamModel(PrimaryBeamModel):
         From astropy: https://docs.astropy.org/en/stable/_modules/astropy/modeling/functional_models.html#AiryDisk2D
         """
     
-        rz = scipy.special.jn_zeros(1, 1)[0] / np.pi
+        rz = jn_zeros(1, 1)[0] / np.pi
         r = np.sqrt((x - x_0) ** 2 + (y - y_0) ** 2)[...,np.newaxis] / (radius / rz)
 
         z = np.ones(r.shape)
         rt = np.pi * r[r > 0]
-        z[r > 0] = (2.0 * scipy.special.j1(rt) / rt) ** 2
+        z[r > 0] = (2.0 * j1(rt) / rt) ** 2
     
         return z
     
@@ -74,11 +75,11 @@ class AiryDiskPrimaryBeamModel(PrimaryBeamModel):
         x = positions[..., 0]
         y = positions[..., 1]
         
-        airy_first_null = scipy.special.jn_zeros(1, 1)[0] / np.pi
+        airy_first_null = jn_zeros(1, 1)[0] / np.pi
         dish_diameter = 6.0 # put in config
         
         # want radius in degrees since x,y in degrees
-        beam_radius = np.rad2deg(airy_first_null * SPEED_OF_LIGHT / dish_diameter /(freqs*1e6))
+        beam_radius = np.rad2deg(airy_first_null * _SPEED_OF_LIGHT / dish_diameter /(freqs*1e6))
     
         sensitivities = self._airy_disk(x,y,0,0,beam_radius)
         
