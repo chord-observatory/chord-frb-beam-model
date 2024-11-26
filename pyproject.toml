@@ -1,8 +1,11 @@
 [tool.poetry]
-name = "beam-model"
+name = "chord-frb-beam-model"
 version = "2020.6"
 description = "CHIME/FRB Beam Model"
-authors = ["Shiny Brar <charanjotbrar@gmail.com>"]
+authors = ["Paul Scholz <pscholz@yorku.ca>"]
+packages = [
+	{ include = "beam_model", to = "chord_frb_beam_model"},
+]
 license = "MIT"
 
 [tool.poetry.dependencies]
@@ -10,8 +13,6 @@ python = "^3.8"
 ephem = "^4.0"
 numpy = ">=1.18"
 scipy = ">=1.4"
-healpy = ">=1.13"
-h5py = ">=3.7"
 requests = ">=2.24"
 chime-frb-constants = ">=2020.07"
 
@@ -22,11 +23,6 @@ pytest-cov = ">=2.10"
 coveralls = {version = ">=2.1", extras = ["toml"]}
 toml = ">=0.10"
 
-[tool.poetry.scripts]
-get-data = "beam_model.bm_data.get_data:main"
-
-[tool.coverage.run]
-omit = ["**/get_data.py"]
 [build-system]
 requires = ["poetry>=0.12"]
 build-backend = "poetry.masonry.api"
