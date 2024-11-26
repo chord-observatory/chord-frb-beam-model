@@ -166,7 +166,7 @@ def get_equatorial_from_cartesian(
     if telescope_rotation_angle is not None:
         # correct for telescope rotation
         # note: frame has 'z' axis at North horizon, and 'x' axis at zenith
-        rot = Rotation.from_euler("x", -telescope_rotation_angle, degrees=True)
+        rot = Rotation.from_euler("x", telescope_rotation_angle, degrees=True)
         phi, theta = _cart2sph(*rot.apply(np.array(_sph2cart(phi, theta)).T).T)
 
     dec = np.arcsin(
@@ -286,7 +286,7 @@ def get_cartesian_from_equatorial(
     if telescope_rotation_angle is not None:
         # correct for telescope rotation
         # note: frame has 'z' axis at North horizon, and 'x' axis at zenith
-        rot = Rotation.from_euler("x", telescope_rotation_angle, degrees=True)
+        rot = Rotation.from_euler("x", -telescope_rotation_angle, degrees=True)
         phi, theta = _cart2sph(*rot.apply(np.array(_sph2cart(phi, theta)).T).T)
 
     theta *= -1.0
