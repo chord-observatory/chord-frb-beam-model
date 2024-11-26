@@ -112,7 +112,7 @@ current_config = {
 }
 
 # Define which model to load
-current_model_name = "CompositeBeamModel"
+current_model_name = "CHORDCompositeBeamModel"
 
 # set up ephem
 chime = ephem.Observer()
