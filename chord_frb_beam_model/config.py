@@ -8,8 +8,6 @@ import numpy as np
 import ephem
 from os import path
 
-import chime_frb_constants as constants # replace with some sort of CHORD constants?
-
 
 data_path = path.abspath(path.join(path.abspath(path.dirname(__file__)), "bm_data/"))
 
@@ -18,6 +16,9 @@ pathfinder_config = {
     "Ny": 6,  # int; number of NS beams
     "ns_feed_sep": 8.5,  # float; Physical feed separation in meters
     "ew_feed_sep": 6.3,  # float; Physical feed separation in meters
+    "telescope_rotation_angle": 0.0,  # float; deg from true north. Update if measured
+    "latitude_deg": 49.32,  # float; site latitude. Update with surveyed value
+    "longitude_deg": -119.62,  # float; site longitude (east +). Update with surveyed value
 }
 
 full_config = {
@@ -25,6 +26,9 @@ full_config = {
     "Ny": 24,  # int; number of NS beams
     "ns_feed_sep": 8.5,  # float; Physical feed separation in meters
     "ew_feed_sep": 6.3,  # float; Physical feed separation in meters
+    "telescope_rotation_angle": 0.0,  # float; deg from true north. Update if measured
+    "latitude_deg": 49.32,  # float; site latitude. Update with surveyed value
+    "longitude_deg": -119.62,  # float; site longitude (east +). Update with surveyed value
 }
 
 current_config = pathfinder_config
@@ -33,8 +37,13 @@ current_config = pathfinder_config
 current_model_name = "CHORDCompositeBeamModel"
 
 # set up ephem
-chime = ephem.Observer()
-chime.lat = np.deg2rad(constants.CHIME_LATITUDE_DEG)
-chime.long = np.deg2rad(constants.CHIME_LONGITUDE_DEG)
+def _make_observer(cfg):
+    """Return an ephem.Observer at the site given in a config dict."""
+    observer = ephem.Observer()
+    observer.lat = np.deg2rad(cfg["latitude_deg"])
+    observer.long = np.deg2rad(cfg["longitude_deg"])
+    return observer
 
-current_config.update({"location": chime})
+
+for _cfg in (pathfinder_config, full_config):
+    _cfg["location"] = _make_observer(_cfg)

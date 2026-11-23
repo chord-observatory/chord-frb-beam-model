@@ -14,7 +14,6 @@ ephem = "^4.0"
 numpy = ">=1.18"
 scipy = ">=1.4"
 requests = ">=2.24"
-chime-frb-constants = ">=2020.07"
 
 [tool.poetry.dev-dependencies]
 pytest = ">=5.4"

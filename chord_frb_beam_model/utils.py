@@ -8,7 +8,6 @@ from datetime import datetime
 from scipy.spatial.transform import Rotation
 import ephem
 
-import chime_frb_constants as constants
 from . import config
 
 
@@ -33,7 +32,7 @@ def get_great_circle_distance(long1, long2, lat1, lat2):
 
 
 def get_equatorial_from_cartesian(
-    x_tel, y_tel, time, telescope_rotation_angle=constants.TELESCOPE_ROTATION_ANGLE
+    x_tel, y_tel, time, telescope_rotation_angle=None
 ):
     """
     For x, y cartestian unitsphere coordinates return the RA and Dec
@@ -50,7 +49,8 @@ def get_equatorial_from_cartesian(
          NOTE: The time of the datatime object must in UTC, as the timezone is not carried through. For example, supplying a datatime object with
          2pm PT results in a different result than a datetime object with 10pm UTC, even though they are equivalent times. 
     telescope_rotation_angle : float
-         Rotation of the coordinate system with respect the telescope axis (deg). Default: value calculated by cosmology team
+         Rotation of the coordinate system with respect the telescope axis (deg).
+         If None, uses ``config.current_config["telescope_rotation_angle"]``.
 
     Returns
     -------
@@ -68,14 +68,17 @@ def get_equatorial_from_cartesian(
     this function will need to be overridden.
     """
 
-    chime = config.chime
-    lat = chime.lat  # radians
+    observer = config.current_config["location"]
+    lat = observer.lat  # radians
 
     z_tel = np.sqrt(1 - x_tel**2 - y_tel**2)
     phi, theta = _cart2sph(z_tel, x_tel, y_tel)
     theta *= -1.0
 
-    if telescope_rotation_angle is not None:
+    if telescope_rotation_angle is None:
+        telescope_rotation_angle = config.current_config["telescope_rotation_angle"]
+
+    if telescope_rotation_angle:
         # correct for telescope rotation
         # note: frame has 'z' axis at North horizon, and 'x' axis at zenith
         rot = Rotation.from_euler("x", telescope_rotation_angle, degrees=True)
@@ -94,9 +97,9 @@ def get_equatorial_from_cartesian(
 
     if isinstance(time, float):
         time = datetime.utcfromtimestamp(time)
-    chime.date = time
+    observer.date = time
 
-    ra_deg = np.rad2deg(chime.sidereal_time() - hour_angle) % 360
+    ra_deg = np.rad2deg(observer.sidereal_time() - hour_angle) % 360
     dec_deg = np.rad2deg(dec)
 
     # precession correction
@@ -122,7 +125,7 @@ def get_equatorial_from_cartesian(
     return ra_deg, dec_deg
 
 def get_cartesian_from_equatorial(
-    ra_deg, dec_deg, time, telescope_rotation_angle=constants.TELESCOPE_ROTATION_ANGLE, degrees=True,
+    ra_deg, dec_deg, time, telescope_rotation_angle=None, degrees=True,
 ):
     """
     For RA and Dec coordinates return telescope x, y unit sphere coordinates.
@@ -139,7 +142,8 @@ def get_cartesian_from_equatorial(
          NOTE: The time of the datatime object must in UTC, as the timezone is not carried through. For example, supplying a datatime object with
          2pm PT results in a different result than a datetime object with 10pm UTC, even though they are equivalent times. 
     telescope_rotation_angle : float
-         Rotation of the coordinate system with respect the telescope axis (deg). Default: value calculated by cosmology team
+         Rotation of the coordinate system with respect the telescope axis (deg).
+         If None, uses ``config.current_config["telescope_rotation_angle"]``.
     degrees : bool
         If True return value in degrees instead of cartesian.
 
@@ -152,12 +156,12 @@ def get_cartesian_from_equatorial(
          ``y`` position in coordinate grid.
     """
 
-    chime = config.chime
-    lat = chime.lat  # radians
+    observer = config.current_config["location"]
+    lat = observer.lat  # radians
 
     if isinstance(time, float):
         time = datetime.utcfromtimestamp(time)
-    chime.date = time
+    observer.date = time
 
     # precession correction
     try:
@@ -183,7 +187,7 @@ def get_cartesian_from_equatorial(
     ra_deg = np.rad2deg(ra_rad)
     dec_deg = np.rad2deg(dec_rad)
 
-    hour_angle = (chime.sidereal_time() - np.deg2rad(ra_deg)) % (np.pi * 2.0)
+    hour_angle = (observer.sidereal_time() - np.deg2rad(ra_deg)) % (np.pi * 2.0)
     dec = np.deg2rad(dec_deg)
 
     phi = np.arccos(
@@ -195,7 +199,10 @@ def get_cartesian_from_equatorial(
 
     theta = np.arctan2(sintheta, costheta)
 
-    if telescope_rotation_angle is not None:
+    if telescope_rotation_angle is None:
+        telescope_rotation_angle = config.current_config["telescope_rotation_angle"]
+
+    if telescope_rotation_angle:
         # correct for telescope rotation
         # note: frame has 'z' axis at North horizon, and 'x' axis at zenith
         rot = Rotation.from_euler("x", -telescope_rotation_angle, degrees=True)
