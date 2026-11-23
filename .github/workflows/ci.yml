@@ -26,7 +26,6 @@ jobs:
         pip install --upgrade pip
         pip install poetry
         poetry install
-        poetry run get-data
     - name: Run Tests
       run: |
         poetry run pytest --cov .
