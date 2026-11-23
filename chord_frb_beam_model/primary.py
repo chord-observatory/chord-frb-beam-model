@@ -12,7 +12,7 @@ _SPEED_OF_LIGHT = phys_const.speed_of_light
 
 class PrimaryBeamModel(BeamModel):
     """
-    Provides a description of the primary CHIME beam.
+    Provides a description of the primary beam.
 
     Parameters
     ----------
@@ -26,7 +26,7 @@ class PrimaryBeamModel(BeamModel):
 
 class AiryDiskPrimaryBeamModel(PrimaryBeamModel):
     """
-    An analytical desciption of the CHORD dish primary beam based on an airy disk.
+    An analytical desciption of the dish primary beam based on an airy disk.
 
     Parameters
     ----------

@@ -1,5 +1,5 @@
 """
-Base class for models decsribing CHIME beams.
+Base class for models decsribing CHORD beams.
 
 Example
 -------
@@ -27,7 +27,7 @@ _SPEED_OF_LIGHT = phys_const.speed_of_light
 
 class BeamModel(object):
     """
-    Provides a description of the synthesized CHIME beams.
+    Provides a description of the synthesized beams.
 
     Parameters
     ----------

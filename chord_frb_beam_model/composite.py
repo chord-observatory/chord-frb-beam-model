@@ -58,36 +58,30 @@ class _AiryDiskPrimaryMixin(_BaseCompositeMixin):
 
 class CHORDCompositeBeamModel(_AiryDiskPrimaryMixin, TiedArrayBeamModel):
     """
-    Beam model that combines reponse from synthesized FFT beams and model
-    of primary beam. The models are chosen to be fast to run.
+    Beam model for CHORD combining the tied-array beam response with the
+    dish primary beam. Both are analytic and fast to evaluate.
 
-    Uses `formed.FFTFormedSincNSBeamModel` for the formed beam and
-    `primary.DataDrivenPrimaryBeamModel` for the primary beam model.
+    Uses `formed.TiedArrayBeamModel` for the tied-array beam and
+    `primary.AiryDiskPrimaryBeamModel` for the primary beam. The sensitivity
+    is the product of the two.
 
-    Formerly FutureCompositeBeamModel
+    Beam and sky positions are given in telescope unit-sphere coordinates
+    (``x_tel``, ``y_tel``; direction cosines), not degrees.
 
     Parameters
     ----------
 
-    config : dict
-        A dictionary containing:
+    config : dict, optional
+        Defaults to `config.current_config`. A dictionary containing:
 
-        'beam_sep_x' : separation in degress of E-W beams.
+        'Nx' : number of E-W feeds.
 
-        'feed_sep' : physical N-S separation of feeds in meters.
+        'Ny' : number of N-S feeds.
 
-        'Nx' : number of E-W beam columns.
+        'ew_feed_sep' : E-W separation of feeds in meters.
 
-        'Ny' : number of N-S beam rows.
+        'ns_feed_sep' : N-S separation of feeds in meters.
 
-        'clamp_pad' : Factor that the FFT is padded in beam forming.
-
-        'clamp_tile' : Factor that the FFT is extended beyond Nyquist freq.
-
-        'clamp_freq' : Frequency at which reference angles to clamp to are determined.
-
-        'datapath_xpol' : Path to the .h5 data file for the x polarization
-
-        'datapath_ypol' : Path to the .h5 data file for the y polarization
+        'dish_diameter' : dish diameter in meters.
     """
 
