@@ -8,7 +8,7 @@ from datetime import datetime
 from scipy.spatial.transform import Rotation
 import ephem
 
-from . import config
+from . import config as _config
 
 
 def get_great_circle_distance(long1, long2, lat1, lat2):
@@ -31,8 +31,16 @@ def get_great_circle_distance(long1, long2, lat1, lat2):
 
 
 
+def _make_observer(config):
+    """Return a new ephem.Observer at the site given in a config dict."""
+    observer = ephem.Observer()
+    observer.lat = np.deg2rad(config["latitude_deg"])
+    observer.long = np.deg2rad(config["longitude_deg"])
+    return observer
+
+
 def get_equatorial_from_cartesian(
-    x_tel, y_tel, time, telescope_rotation_angle=None
+    x_tel, y_tel, time, telescope_rotation_angle=None, config=None
 ):
     """
     For x, y cartestian unitsphere coordinates return the RA and Dec
@@ -50,7 +58,10 @@ def get_equatorial_from_cartesian(
          2pm PT results in a different result than a datetime object with 10pm UTC, even though they are equivalent times. 
     telescope_rotation_angle : float
          Rotation of the coordinate system with respect the telescope axis (deg).
-         If None, uses ``config.current_config["telescope_rotation_angle"]``.
+         If None, uses ``config["telescope_rotation_angle"]``.
+    config : dict, optional
+         Config dict giving the site (``latitude_deg``, ``longitude_deg``) and
+         ``telescope_rotation_angle``. Defaults to ``config.current_config``.
 
     Returns
     -------
@@ -68,7 +79,9 @@ def get_equatorial_from_cartesian(
     this function will need to be overridden.
     """
 
-    observer = config.current_config["location"]
+    if config is None:
+        config = _config.current_config
+    observer = _make_observer(config)
     lat = observer.lat  # radians
 
     z_tel = np.sqrt(1 - x_tel**2 - y_tel**2)
@@ -76,7 +89,7 @@ def get_equatorial_from_cartesian(
     theta *= -1.0
 
     if telescope_rotation_angle is None:
-        telescope_rotation_angle = config.current_config["telescope_rotation_angle"]
+        telescope_rotation_angle = config["telescope_rotation_angle"]
 
     if telescope_rotation_angle:
         # correct for telescope rotation
@@ -125,7 +138,7 @@ def get_equatorial_from_cartesian(
     return ra_deg, dec_deg
 
 def get_cartesian_from_equatorial(
-    ra_deg, dec_deg, time, telescope_rotation_angle=None, degrees=True,
+    ra_deg, dec_deg, time, telescope_rotation_angle=None, degrees=True, config=None,
 ):
     """
     For RA and Dec coordinates return telescope x, y unit sphere coordinates.
@@ -143,7 +156,10 @@ def get_cartesian_from_equatorial(
          2pm PT results in a different result than a datetime object with 10pm UTC, even though they are equivalent times. 
     telescope_rotation_angle : float
          Rotation of the coordinate system with respect the telescope axis (deg).
-         If None, uses ``config.current_config["telescope_rotation_angle"]``.
+         If None, uses ``config["telescope_rotation_angle"]``.
+    config : dict, optional
+         Config dict giving the site (``latitude_deg``, ``longitude_deg``) and
+         ``telescope_rotation_angle``. Defaults to ``config.current_config``.
     degrees : bool
         If True return value in degrees instead of cartesian.
 
@@ -156,7 +172,9 @@ def get_cartesian_from_equatorial(
          ``y`` position in coordinate grid.
     """
 
-    observer = config.current_config["location"]
+    if config is None:
+        config = _config.current_config
+    observer = _make_observer(config)
     lat = observer.lat  # radians
 
     if isinstance(time, float):
@@ -200,7 +218,7 @@ def get_cartesian_from_equatorial(
     theta = np.arctan2(sintheta, costheta)
 
     if telescope_rotation_angle is None:
-        telescope_rotation_angle = config.current_config["telescope_rotation_angle"]
+        telescope_rotation_angle = config["telescope_rotation_angle"]
 
     if telescope_rotation_angle:
         # correct for telescope rotation

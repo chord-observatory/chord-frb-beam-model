@@ -115,8 +115,12 @@ class BeamModel(object):
 
     def get_equatorial_from_cartesian(self, x_tel, y_tel, time, **kwargs):
         """See `utils.get_equatorial_from_cartesian`."""
-        return utils.get_equatorial_from_cartesian(x_tel, y_tel, time, **kwargs)
+        return utils.get_equatorial_from_cartesian(
+            x_tel, y_tel, time, config=self.config, **kwargs
+        )
 
     def get_cartesian_from_equatorial(self, ra_deg, dec_deg, time, **kwargs):
         """See `utils.get_cartesian_from_equatorial`."""
-        return utils.get_cartesian_from_equatorial(ra_deg, dec_deg, time, **kwargs)
+        return utils.get_cartesian_from_equatorial(
+            ra_deg, dec_deg, time, config=self.config, **kwargs
+        )
