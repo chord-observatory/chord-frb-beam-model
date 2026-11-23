@@ -53,8 +53,7 @@ class _AiryDiskPrimaryMixin(_BaseCompositeMixin):
 
         super().__init__(config)
 
-        primary_config = {"diameter": 6}
-        self.primary_bm = AiryDiskPrimaryBeamModel(primary_config)
+        self.primary_bm = AiryDiskPrimaryBeamModel(self.config)
 
 
 class CHORDCompositeBeamModel(_AiryDiskPrimaryMixin, TiedArrayBeamModel):

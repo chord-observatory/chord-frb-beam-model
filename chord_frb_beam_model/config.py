@@ -6,26 +6,24 @@ or some other centralized configuration.
 """
 import numpy as np
 import ephem
-from os import path
-
-
-data_path = path.abspath(path.join(path.abspath(path.dirname(__file__)), "bm_data/"))
 
 pathfinder_config = {
-    "Nx": 11,  # int; number of EW beams
-    "Ny": 6,  # int; number of NS beams
-    "ns_feed_sep": 8.5,  # float; Physical feed separation in meters
-    "ew_feed_sep": 6.3,  # float; Physical feed separation in meters
+    "Nx": 11,  # int; number of EW feeds
+    "Ny": 6,  # int; number of NS feeds
+    "ns_feed_sep": 8.5,  # float; NS feed separation in meters
+    "ew_feed_sep": 6.3,  # float; EW feed separation in meters
+    "dish_diameter": 6.0,  # float; dish diameter in meters
     "telescope_rotation_angle": 0.0,  # float; deg from true north. Update if measured
     "latitude_deg": 49.32,  # float; site latitude. Update with surveyed value
     "longitude_deg": -119.62,  # float; site longitude (east +). Update with surveyed value
 }
 
 full_config = {
-    "Nx": 22,  # int; number of EW beams
-    "Ny": 24,  # int; number of NS beams
-    "ns_feed_sep": 8.5,  # float; Physical feed separation in meters
-    "ew_feed_sep": 6.3,  # float; Physical feed separation in meters
+    "Nx": 22,  # int; number of EW feeds
+    "Ny": 24,  # int; number of NS feeds
+    "ns_feed_sep": 8.5,  # float; NS feed separation in meters
+    "ew_feed_sep": 6.3,  # float; EW feed separation in meters
+    "dish_diameter": 6.0,  # float; dish diameter in meters
     "telescope_rotation_angle": 0.0,  # float; deg from true north. Update if measured
     "latitude_deg": 49.32,  # float; site latitude. Update with surveyed value
     "longitude_deg": -119.62,  # float; site longitude (east +). Update with surveyed value
