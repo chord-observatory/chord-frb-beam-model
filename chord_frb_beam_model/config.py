@@ -1,5 +1,5 @@
 """
-Configuration for beam_model
+Configuration for chord_frb_beam_model
 
 End goal is to read eveything in from constants.py, kotekan configuration,
 or some other centralized configuration.

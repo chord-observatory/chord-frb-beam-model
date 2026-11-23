@@ -2,11 +2,11 @@
 
 import requests
 import os
-import beam_model
+import chord_frb_beam_model
 
 
 
-here = beam_model.__file__.split("__init__.py")[0]
+here = chord_frb_beam_model.__file__.split("__init__.py")[0]
 
 
 def download_file_from_google_drive(id, destination):

@@ -9,7 +9,7 @@ from scipy.spatial.transform import Rotation
 import ephem
 
 import chime_frb_constants as constants
-from beam_model import config
+from . import config
 
 
 def get_great_circle_distance(long1, long2, lat1, lat2):

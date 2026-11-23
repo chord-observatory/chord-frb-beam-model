@@ -1,10 +1,10 @@
 [tool.poetry]
 name = "chord-frb-beam-model"
-version = "2020.6"
-description = "CHIME/FRB Beam Model"
+version = "2025.12"
+description = "CHORD FRB Beam Model"
 authors = ["Paul Scholz <pscholz@yorku.ca>"]
 packages = [
-	{ include = "beam_model", to = "chord_frb_beam_model"},
+	{ include = "chord_frb_beam_model" },
 ]
 license = "MIT"
 

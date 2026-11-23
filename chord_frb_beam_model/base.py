@@ -7,8 +7,8 @@ Example
 To load beam model as per the current pipeline confiuration:
 
 ```
-import beam_model
-beammod = beam_model.current_model_class(beam_model.current_config)
+import chord_frb_beam_model
+beammod = chord_frb_beam_model.current_model_class(chord_frb_beam_model.current_config)
 ```
 
 Then do things with `beammod` to your hearts content.
@@ -19,8 +19,8 @@ from __future__ import division
 from builtins import object
 import numpy as np
 from scipy import constants as phys_const
-from beam_model import utils
-from beam_model.config import current_config
+from . import utils
+from .config import current_config
 
 _SPEED_OF_LIGHT = phys_const.speed_of_light
 

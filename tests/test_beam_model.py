@@ -4,7 +4,7 @@ from numpy import random
 from datetime import datetime as dt
 import pytz
 
-import beam_model
+import chord_frb_beam_model as beam_model
 import chime_frb_constants as constants
 
 
