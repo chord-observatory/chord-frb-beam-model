@@ -113,20 +113,10 @@ class BeamModel(object):
         """
         raise NotImplementedError("get_beam_widths should be implemented in sub-class")
 
-    def get_equatorial_from_position(self, x, y, time):
-        return utils.get_equatorial_from_position(x, y, time)
+    def get_equatorial_from_cartesian(self, x_tel, y_tel, time, **kwargs):
+        """See `utils.get_equatorial_from_cartesian`."""
+        return utils.get_equatorial_from_cartesian(x_tel, y_tel, time, **kwargs)
 
-    def get_position_from_equatorial(self, ra_deg, dec_deg, time):
-        return utils.get_position_from_equatorial(ra_deg, dec_deg, time)
-
-    def get_position_from_cartesian(self, x_tel, y_tel):
-        return utils.get_position_from_cartesian(x_tel, y_tel)
-
-    def get_cartesian_from_position(self, x, y):
-        return utils.get_cartesian_from_position(x, y)
-
-    def is_position_above_horizon(self, x, y):
-        return utils.is_position_above_horizon(x, y)
-
-    def is_equatorial_above_horizon(self, ra_deg, dec_deg, time):
-        return utils.is_equatorial_above_horizon(ra_deg, dec_deg, time)
+    def get_cartesian_from_equatorial(self, ra_deg, dec_deg, time, **kwargs):
+        """See `utils.get_cartesian_from_equatorial`."""
+        return utils.get_cartesian_from_equatorial(ra_deg, dec_deg, time, **kwargs)
