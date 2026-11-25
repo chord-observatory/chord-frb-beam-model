@@ -17,10 +17,11 @@ Then do things with `beammod` to your hearts content.
 from __future__ import division
 
 from builtins import object
+from os import path
 import numpy as np
 from scipy import constants as phys_const
 from . import utils
-from .config import current_config
+from .config import current_config, data_dir
 
 _SPEED_OF_LIGHT = phys_const.speed_of_light
 
@@ -34,12 +35,28 @@ class BeamModel(object):
 
     config : dict
         A dictionary of any configuration parameters needed in the beam model.
+        If it has a ``beam_layout`` entry (a file name in the package ``data/``
+        directory, a path to a ``.npy`` file, or an (N, 2) array), the beam
+        positions are loaded into ``self.beam_positions``.
+
+    Attributes
+    ----------
+
+    beam_positions : ndarray or None
+        Beam positions in telescope unit-sphere coordinates (``x_tel``,
+        ``y_tel``), shape (N, 2). Row index is the beam number. None if the
+        config has no ``beam_layout``.
     """
 
     def __init__(self, config=None):
         if config is None:
             config = current_config
         self.config = config
+
+        layout = config.get("beam_layout")
+        if isinstance(layout, str):
+            layout = np.load(path.join(data_dir, layout))
+        self.beam_positions = None if layout is None else np.asarray(layout)
 
     def get_beam_positions(self, beam_ids):
         """
