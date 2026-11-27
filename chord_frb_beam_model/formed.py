@@ -4,6 +4,7 @@ Provides a description of the synthesized CHORD beams.
 """
 import numpy as np
 from scipy import constants as phys_const
+from scipy.optimize import brentq
 from . import BeamModel
 
 _SPEED_OF_LIGHT = phys_const.speed_of_light
@@ -37,20 +38,20 @@ class TiedArrayBeamModel(BeamModel):
         self.Nx = self.config["Nx"]
         self.Ny = self.config["Ny"]
 
-    def get_sensitivity(self, beam_positions, positions, freqs):
+    def get_sensitivity(self, beams, positions, freqs):
         """
-        For an array of positions and frequencies give the beam sensitivity.
+        For a list of beams return the sensitivities for a list of positions.
 
         Parameters
         ----------
 
-        beam_positions : array_like
-             Positions in telescope unit sphere coordinates ``x_tel`` and ``y_tel`` of tied array beam(s)
-             in degrees.
-             Has shape (N,2).
+        beams : array_like
+             Either beam numbers (integer array of shape (N)) or beam
+             positions in telescope unit-sphere coordinates (``x_tel``,
+             ``y_tel``; float array of shape (N,2)).
         positions : array_like
-             Positions in telescope unit sphere coordinates ``x_tel`` and ``y_tel``
-             where sensitivity will be calcualted in degrees.
+             Sky positions in telescope unit-sphere coordinates (``x_tel``,
+             ``y_tel``) at which to evaluate the sensitivity.
              Has shape (M,2).
         freqs: array_like
              Frequencies in MHz.
@@ -64,11 +65,12 @@ class TiedArrayBeamModel(BeamModel):
             sensitivity is 1. Has shape (M,N,K).
         """
 
+        positions = np.asarray(positions, dtype=float)
         x_tel = positions[..., 0]
         y_tel = positions[..., 1]
 
         freqs = np.atleast_1d(freqs)
-        beam_positions = np.atleast_2d(beam_positions)
+        beam_positions = self._resolve_beams(beams)
         beam_positions = np.tile(beam_positions, len(freqs)).reshape(
             len(beam_positions), len(freqs), 2
         )
@@ -84,39 +86,76 @@ class TiedArrayBeamModel(BeamModel):
         )
         return x_sens * y_sens
 
+    def get_beam_widths(self, beams, freqs):
+        """
+        Return the E/W and N/S beam widths (FWHM) for a list of beams.
 
+        In unit-sphere coordinates the tied-array beam shape does not depend
+        on pointing, so all beams have the same width at a given frequency.
+
+        Parameters
+        ----------
+
+        beams : array_like
+             Beam numbers (shape (N)) or beam positions (shape (N,2)); see
+             `get_sensitivity`.
+        freqs: float or array_like
+             Frequency(ies) in MHz.
+             Has shape (K).
+
+        Returns
+        -------
+
+        ndarray
+            FWHM in ``x_tel`` (E/W) and ``y_tel`` (N/S), in unit-sphere
+            (direction cosine) units, for each beam and frequency.
+            Has shape (N,K,2).
+        """
+        n_beams = len(self._resolve_beams(beams))
+        freqs = np.atleast_1d(freqs)
+        widths = np.stack(
+            [
+                _beam_fwhm(self.Nx, self.ew_feed_sep, freqs),
+                _beam_fwhm(self.Ny, self.ns_feed_sep, freqs),
+            ],
+            axis=-1,
+        )
+        return np.broadcast_to(widths, (n_beams, len(freqs), 2)).copy()
 
 
 def _beam_fwhm(N, feed_sep, freq):
     """
-    Calculate FWHM of synthesized beam for a given frequnecy
+    Calculate the FWHM of the tied-array beam along one array axis.
+
+    Solves for the half-power point of the pattern used in
+    `_get_beam_shape_analytic`, (sin(N pi t) / (N sin(pi t)))**2 with
+    t = feed_sep * u / wavelength, so the result is exact for this model.
 
     Parameters
     ----------
 
-    freq : float
-        Frequency in MHz
+    N : int
+        Number of feeds along the axis.
+    feed_sep : float
+        Feed separation along the axis in meters.
+    freq : float or array_like
+        Frequency(ies) in MHz.
 
     Returns
     -------
 
-    float
-        FWHM in degrees
-
-    Note
-    ----
-
-    The FWHM of the beam pattern for an FFT telescope of side D is
-    equivalent to a disk with diameter D/0.87.
-
-    See Tegmark & Zaldarriaga (2009) Phys. Rev. D. 79, 083530
-
+    float or ndarray
+        FWHM in unit-sphere (direction cosine) units.
     """
+    if N < 2:
+        raise ValueError("FWHM is undefined for fewer than 2 feeds")
 
-    airy_diameter = (N - 1) * feed_sep / 0.87
+    def _half_power(t):
+        return (np.sin(N * np.pi * t) / (N * np.sin(np.pi * t))) ** 2 - 0.5
 
-    wavelength = _SPEED_OF_LIGHT / (np.array(freq) * 1.0e6)
-    return 180.0 / np.pi * np.arcsin(wavelength / airy_diameter)
+    t_half = brentq(_half_power, 1e-12, 1.0 / N)
+    wavelength = _SPEED_OF_LIGHT / (np.asarray(freq) * 1.0e6)
+    return 2.0 * t_half * wavelength / feed_sep
 
 
 def _get_beam_shape_analytic(x_tel, freq, offset, feed_sep, N):

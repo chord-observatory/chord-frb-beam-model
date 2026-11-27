@@ -60,39 +60,56 @@ class BeamModel(object):
 
     def get_beam_positions(self, beam_ids):
         """
-        Given a list of beam_ids return the ``[x, y]`` positions of those beams.
+        Return the positions of beams given their beam numbers.
 
         Parameters
         ----------
 
-        beam_ids : array_like
-            An array of beam_ids of length N.
+        beam_ids : int or array_like of int
+            Beam numbers (row indices into the config's ``beam_layout``).
+            Has shape (N).
 
         Returns
         -------
 
         ndarray
-            An array of positions for each beam_id, has shape (N,2)
+            Beam positions in telescope unit-sphere coordinates (``x_tel``,
+            ``y_tel``). Has shape (N,2).
         """
+        if self.beam_positions is None:
+            raise ValueError("config has no 'beam_layout'; beam numbers are undefined")
+        beam_ids = np.atleast_1d(beam_ids)
+        if not np.issubdtype(beam_ids.dtype, np.integer):
+            raise TypeError("beam_ids must be integers")
+        n_beams = len(self.beam_positions)
+        if np.any((beam_ids < 0) | (beam_ids >= n_beams)):
+            raise ValueError(
+                "beam_ids must be in the range [0, {}) for this layout".format(n_beams)
+            )
+        return self.beam_positions[beam_ids]
 
-        raise NotImplementedError(
-            "get_beam_positions should be implemented in sub-class"
-        )
+    def _resolve_beams(self, beams):
+        """Return (N,2) beam positions from beam numbers (int) or positions (float)."""
+        beams = np.asarray(beams)
+        if np.issubdtype(beams.dtype, np.integer):
+            return self.get_beam_positions(beams)
+        return np.atleast_2d(beams)
 
     def get_sensitivity(self, beams, positions, freqs):
         """
-        For a list of beam IDs return the sensitivites for a list of positions.
+        For a list of beams return the sensitivities for a list of positions.
 
         Parameters
         ----------
 
         beams : array_like
-             IDs for the beams for which to calculate sensitivities.
-             Has shape (N).
+             Either beam numbers (integer array of shape (N)) or beam
+             positions in telescope unit-sphere coordinates (``x_tel``,
+             ``y_tel``; float array of shape (N,2)).
         positions : array_like
-             Positions in ``x`` and ``y`` coordinates in degrees.
+             Sky positions in telescope unit-sphere coordinates (``x_tel``,
+             ``y_tel``) at which to evaluate the sensitivity.
              Has shape (M,2).
-             See beam model doc for coordinate description.
         freqs: array_like
              Frequencies in MHz.
              Has shape (K).
@@ -106,17 +123,16 @@ class BeamModel(object):
         """
         raise NotImplementedError("get_sensitivity should be implemented in sub-class")
 
-
-    def get_beam_widths(self, beams, freq):
+    def get_beam_widths(self, beams, freqs):
         """
-        For a list of beam IDs return the N/S and E/W beam widths.
+        Return the E/W and N/S beam widths (FWHM) for a list of beams.
 
         Parameters
         ----------
 
         beams : array_like
-             IDs for the beams for which to calculate sensitivities.
-             Has shape (N).
+             Beam numbers (shape (N)) or beam positions (shape (N,2)); see
+             `get_sensitivity`.
         freqs: float or array_like
              Frequency(ies) in MHz.
              Has shape (K).
@@ -125,7 +141,8 @@ class BeamModel(object):
         -------
 
         ndarray
-            Beam width in ``x'' (E/W) and ``y'' (N/S) for each beam and frequency.
+            FWHM in ``x_tel`` (E/W) and ``y_tel`` (N/S), in unit-sphere
+            (direction cosine) units, for each beam and frequency.
             Has shape (N,K,2).
         """
         raise NotImplementedError("get_beam_widths should be implemented in sub-class")

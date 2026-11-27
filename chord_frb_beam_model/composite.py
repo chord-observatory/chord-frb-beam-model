@@ -9,22 +9,25 @@ import numpy as np
 
 
 class _BaseCompositeMixin:
-    """Base class for Mixins that add a parimary beam model to a formed beam model."""
+    """Base class for Mixins that add a primary beam model to a formed beam model."""
 
     def get_sensitivity(self, beams, positions, freqs):
         """
-        For a list of beam IDs return the sensitivites for a list of positions.
+        For a list of beams return the sensitivities for a list of positions.
+
+        The tied-array (formed) sensitivity multiplied by the primary beam.
 
         Parameters
         ----------
 
         beams : array_like
-             IDs for the beams for which to calculate sensitivities.
-             Has shape (N).
+             Either beam numbers (integer array of shape (N)) or beam
+             positions in telescope unit-sphere coordinates (``x_tel``,
+             ``y_tel``; float array of shape (N,2)).
         positions : array_like
-             Positions in ``x`` and ``y`` coordinates in degrees.
+             Sky positions in telescope unit-sphere coordinates (``x_tel``,
+             ``y_tel``) at which to evaluate the sensitivity.
              Has shape (M,2).
-             See beam model doc for coordinate description.
         freqs: array_like
              Frequencies in MHz.
              Has shape (K).
@@ -37,6 +40,8 @@ class _BaseCompositeMixin:
             sensitivity is 1. Has shape (M,N,K).
         """
 
+        positions = np.asarray(positions, dtype=float)
+        freqs = np.atleast_1d(freqs)
         formed_sensitivity = super().get_sensitivity(beams, positions, freqs)
         primary_sensitivity = self.primary_bm.get_sensitivity(positions, freqs)
 
