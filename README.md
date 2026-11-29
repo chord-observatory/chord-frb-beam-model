@@ -1,61 +1,56 @@
-![Code Formatting](https://github.com/CHIMEFRB/beam-model/workflows/Code%20Formatting/badge.svg?branch=master)
-![Functional Tests](https://github.com/CHIMEFRB/beam-model/workflows/Functional%20Tests/badge.svg?branch=master)
-[![Coverage Status](https://coveralls.io/repos/github/CHIMEFRB/beam-model/badge.svg?branch=master&t=Qq3KyN)](https://coveralls.io/github/CHIMEFRB/beam-model?branch=master)
+# CHORD FRB Beam Model
 
-# CHIME/FRB BeamModel
-
-Models describing the primary and formed beams for for Canadian Hydrogen Intensity Mapping Experiment (CHIME).
-
+Analytic models of the CHORD primary (dish) and tied-array (formed) beams, for
+offline simulations and analysis. Derived from the
+[CHIME/FRB beam model](https://github.com/chime-frb-open-data/chime-frb-beam-model).
 
 ## Installation
 
-The git package can be installed with the following command:
-
 ```
-pip install git+ssh://git@github.com/CHIMEFRB/beam-model.git
+pip install git+https://github.com/chord-observatory/chord-frb-beam-model.git
 ```
 
-If the ssh method does not work, the https method can be used instead:
+For development, clone the repository and run `poetry install`.
 
+## Quick start
+
+```python
+import numpy as np
+from datetime import datetime, timezone
+from chord_frb_beam_model import CHORDCompositeBeamModel, config
+
+bm = CHORDCompositeBeamModel(config.full_config)  # default: pathfinder_config
+
+beams = [0, 1, 2]                                 # beam numbers
+positions = np.array([[0.0, 0.0], [0.01, -0.02]]) # sky positions (x_tel, y_tel)
+freqs = np.array([400.0, 800.0, 1500.0])          # MHz
+
+bm.get_beam_positions(beams)                      # (N, 2) beam positions
+bm.get_sensitivity(beams, positions, freqs)       # (M, N, K) sensitivities
+bm.get_beam_widths(beams, freqs)                  # (N, K, 2) FWHM (E/W, N/S)
+
+time = datetime(2026, 1, 1, 12, tzinfo=timezone.utc)
+ra, dec = bm.get_equatorial_from_cartesian(0.01, -0.02, time)  # J2000, degrees
+x, y = bm.get_cartesian_from_equatorial(ra, dec, time)
 ```
-pip install git+https://github.com/CHIMEFRB/beam-model.git
-```
 
-To use the data driven beam model, data for the beam must be downloaded by running the script `/bm_data/get_data.py` after installation.
+## Conventions
 
-## Getting Beam Model Data
-The `beam_model` python package expects beam model data files to be located under the `beam_model/bm_data/` filepath, where ever, the package is installed. You can download the CHIME/FRB Beam Model data directly from [Google Drive](https://drive.google.com/drive/folders/1xHmVsWbTdEW_ajRCSA8BXO56kPosei0U) or from Dockerhub Image, `chimefrb/beam-model-data`. Alternatively, if you have docker installed in your development environment you can get the data via,
+- **Positions** are telescope unit-sphere coordinates (`x_tel`, `y_tel`):
+  direction cosines (not degrees), with `x` E/W and `y` N/S.
+- **Frequencies** are in MHz.
+- **Sensitivities** have shape (positions, beams, frequencies) and are 1 on axis.
+- **Beam numbers** start at 0 at the centre of the field of view and increase
+  with distance from the centre. Anywhere a model takes `beams`, you can pass
+  beam numbers (integers) or beam positions (floats, shape (N, 2)).
+- **Times** are UTC, as Unix seconds (float) or `datetime`.
 
-```bash
-docker run --rm -v /path/to/where/download/data:/destination chimefrb/beam-model-data
-```
+## Configuration
 
-This command, will automatically copy the beam model data to `/path/to/where/download/data`. 
+Models take a config dict from `chord_frb_beam_model.config`:
 
-Additionaly, if you need the beam model data in your Docker Container and want to include it during the Docker Image Build process, you can add the following command to your Dockerfile.
+- `pathfinder_config` (default): the CHORD pathfinder array.
+- `full_config`: the full CHORD array.
 
-```
-COPY --from=chimefrb/beam-model-data /data/*.* /path/to/where/data/should/be/
-```
-
-## Developer
-
-In order to develop and contribute code to `chimefrb/beam-model` follow the following steps:
-
-  1. Clone the repository on your development node
-     ```
-     git clone git@github.com:CHIMEFRB/beam-model.git
-     ```
-  2. Install development dependencies
-     ```
-     poetry install
-     poetry run get-data
-     ```
-  3. Create a feature branch with the proposed changes.
-  
-  4. Run tests
-     ```
-     poetry run pytest
-     ```
-
-
+A config is a plain dict, so copy and modify it for alternative configurations
+(e.g. array size, feed spacing, beam layout, site).
