@@ -40,7 +40,7 @@ def _make_observer(config):
 
 
 def get_equatorial_from_cartesian(
-    x_tel, y_tel, time, telescope_rotation_angle=None, config=None
+    x_tel, y_tel, time, telescope_rotation_angle=False, config=None
 ):
     """
     For x, y cartestian unitsphere coordinates return the RA and Dec
@@ -138,7 +138,7 @@ def get_equatorial_from_cartesian(
     return ra_deg, dec_deg
 
 def get_cartesian_from_equatorial(
-    ra_deg, dec_deg, time, telescope_rotation_angle=None, degrees=True, config=None,
+    ra_deg, dec_deg, time, telescope_rotation_angle=False, degrees=True, config=None,
 ):
     """
     For RA and Dec coordinates return telescope x, y unit sphere coordinates.
